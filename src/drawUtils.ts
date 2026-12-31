@@ -4,6 +4,7 @@ import {
   contentCode,
   contentFiglet,
   contentHchart,
+  contentTable,
   contentHtree,
   contentLine,
   contentList,
@@ -216,6 +217,44 @@ export function text(content: contentText) {
   } else if (content.align == "right") {
     drawLoop(" ", process.stdout.columns - content.text.length);
   }
+}
+
+// Count common wide characters as two terminal columns, not two UTF-16 units.
+const wide = new RegExp(
+  "[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Emoji_Presentation}\\u3000-\\u303f\\uff01-\\uff60]",
+  "u"
+);
+const combining = new RegExp("[\\p{Mark}\\p{Format}]", "u");
+
+function stringWidth(text: string) {
+  return Array.from(text.normalize()).reduce((width, char) => {
+    if (combining.test(char)) return width;
+    return width + (wide.test(char) ? 2 : 1);
+  }, 0);
+}
+
+/** Pad cells to their terminal width, including wide characters. */
+export function table(content: contentTable) {
+  const { headers, items } = content;
+  const rows = headers ? [headers, ...items] : items;
+  const widths = rows[0].map(() => 0);
+  for (const row of rows) {
+    row.forEach((cell, i) => {
+      widths[i] = Math.max(widths[i], stringWidth(String(cell)));
+    });
+  }
+
+  rows.forEach((row, index) => {
+    const cells = row.map((cell, i) => {
+      const text = String(cell);
+      return text + " ".repeat(widths[i] - stringWidth(text));
+    });
+    process.stdout.write("| " + cells.join(" | ") + " |\n");
+    if (headers && index === 0) {
+      const rule = widths.map(width => "-".repeat(width + 2));
+      process.stdout.write("|" + rule.join("|") + "|\n");
+    }
+  });
 }
 
 export function hchart(content: contentHchart) {

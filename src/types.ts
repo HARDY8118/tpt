@@ -37,6 +37,12 @@ export interface presentation {
   slides: any;
 }
 
+export interface contentTable {
+  type: "table";
+  headers?: string[];
+  items: (string | number)[][];
+}
+
 export interface contentHchart {
   type: string;
   items: (string | number)[][];

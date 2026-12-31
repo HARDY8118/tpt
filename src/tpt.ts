@@ -8,6 +8,7 @@ import {
   contentFiglet,
   contentText,
   presentation,
+  contentTable,
   contentHchart,
   contentHtree,
   contentCode,
@@ -53,6 +54,12 @@ export default class tpt {
           }
           case "text": {
             constraints.text.validate(item);
+            break;
+          }
+          case "table": {
+            if (constraints.table.validate(item).length) {
+              throw new Error("Invalid table: check row widths and cell values");
+            }
             break;
           }
           case "hchart": {
@@ -115,6 +122,10 @@ export default class tpt {
           item.align = item.align || "left";
 
           utils.text(item);
+          break;
+        }
+        case "table": {
+          utils.table(<contentTable>item);
           break;
         }
         case "hchart": {
