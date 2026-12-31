@@ -1,6 +1,36 @@
 import Schema from "validate";
 
+function isTableText(value: unknown) {
+  return typeof value === "string" && !/[\x00-\x1f\x7f]/.test(value);
+}
+
 export const constraints = {
+  table: new Schema({
+    type: { type: String, required: true, enum: ["table"] },
+    headers: { type: Array },
+    items: {
+      type: Array,
+      required: true,
+      use: {
+        rectangular(rows, context) {
+          if (!Array.isArray(rows) || !Array.isArray(rows[0])) return false;
+          const width = rows[0].length;
+          const { headers } = context as { headers?: unknown };
+          if (
+            headers !== undefined &&
+            (!Array.isArray(headers) ||
+              headers.length !== width ||
+              !headers.every(isTableText))
+          ) return false;
+
+          return width > 0 && rows.every(
+            row => Array.isArray(row) && row.length === width &&
+              row.every(cell => isTableText(cell) || Number.isFinite(cell))
+          );
+        },
+      },
+    },
+  }),
   line: new Schema({
     type: { type: String, required: true, enum: ["line"] },
     width: { type: Number, required: false },

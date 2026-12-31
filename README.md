@@ -88,6 +88,7 @@ Following items can be used in slides.
 - [Figlet](###Figlet)
 - [Text](###Text)
 - [Hchart](###Hchart)
+- [Table](#table)
 
 
 ### Line
@@ -204,6 +205,26 @@ Show horizontal bar chart
 | items | &check; | [[String, Number]] | | Items and values |
 | showValues | &cross; | Boolean | true | Show absolute values |
 | style | &cross; | String | "■" | Chart style |
+
+### Table
+Use a non-empty list of rows with the same number of cells in each row.
+Cells can be single-line strings or numbers. Optional `headers` must contain
+one string per column. Columns expand to fit their widest cell.
+
+```json
+{
+    "type": "table",
+    "headers": ["City", "Count"],
+    "items": [["London", 3], ["Tokyo", 0]]
+}
+```
+
+```text
+| City   | Count |
+|--------|-------|
+| London | 3     |
+| Tokyo  | 0     |
+```
 
 ### Code
 Code segment with highlighting
